@@ -1,0 +1,109 @@
+WalletPage Code Review: Issues, Solutions, and Refactored Code
+
+1. Type safety broken
+Problem:
+- getPriority(blockchain: any) uses any, removing TypeScript safety.
+
+Solution:
+- Define Blockchain as a union type or string.
+
+Fixed Feature:
+type Blockchain = 'Osmosis' | 'Ethereum' | 'Arbitrum' | 'Zilliqa' | 'Neo' | string;
+
+const getPriority = (blockchain: Blockchain): number => {
+  ...
+};
+
+2. Bug in filter
+Problem:
+- lhsPriority is not defined -> runtime error.
+- Keeps balances with amount <= 0 instead of removing them.
+
+Solution:
+- Fix filter logic: keep only balances with valid priority and amount > 0.
+
+Fixed Feature:
+.filter((balance: WalletBalance) => 
+  getPriority(balance.blockchain) > -99 && balance.amount > 0
+)
+
+3. Wrong useMemo dependencies
+Problem:
+- prices included in dependency array but unused in calculation.
+- Causes unnecessary recomputation.
+
+Solution:
+- Keep only balances in deps.
+
+Fixed Feature:
+}, [balances]);
+
+4. Type mismatch between WalletBalance and FormattedWalletBalance
+Problem:
+- rows maps from sortedBalances but typed as FormattedWalletBalance.
+- sortedBalances doesn’t contain formatted.
+
+Solution:
+- Map balances into FormattedWalletBalance before rendering.
+
+Fixed Feature:
+const rows = sortedBalances.map((balance: WalletBalance) => {
+  const formattedBalance: FormattedWalletBalance = {
+    ...balance,
+    formatted: balance.amount.toFixed(2),
+  };
+  ...
+});
+
+
+5. Using index as React key
+Problem:
+- key={index} is an anti-pattern.
+
+Solution:
+- Use unique value such as currency.
+
+Fixed Feature:
+key={balance.currency}
+
+6. Unclear number formatting
+Problem:
+- toFixed() without decimals -> inconsistent format.
+
+Solution:
+- Specify decimal places, e.g., toFixed(2).
+
+Fixed Feature:
+formatted: balance.amount.toFixed(2)
+
+7. Redundant computation
+Problem:
+- formattedBalances and rows are both computed but rows doesn’t use formattedBalances.
+
+Solution:
+- Format directly inside rows.
+
+Fixed Feature:
+const rows = sortedBalances.map((balance: WalletBalance) => {
+  const formatted = balance.amount.toFixed(2);
+  ...
+});
+
+8. Undefined classes
+Problem:
+- className={classes.row} used, but classes is not defined.
+
+Solution:
+- Define or remove.
+
+Fixed Feature:
+<WalletRow
+  key={balance.currency}
+  amount={formattedBalance.amount}
+  usdValue={usdValue}
+  formattedAmount={formattedBalance.formatted}
+/>
+
+Refactored Code in index.tsx
+
+
