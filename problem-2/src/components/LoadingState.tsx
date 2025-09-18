@@ -1,6 +1,15 @@
-import { Box, CircularProgress, Typography } from "@mui/material";
+import {
+  Box,
+  CircularProgress,
+  Typography,
+  useTheme,
+  useMediaQuery,
+} from "@mui/material";
 
 const LoadingState = () => {
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
+
   return (
     <Box
       display="flex"
@@ -12,7 +21,7 @@ const LoadingState = () => {
       px={2}
     >
       <CircularProgress
-        size={{ xs: 48, sm: 60 }}
+        size={isSmallScreen ? 48 : 60}
         sx={{
           color: "#2196F3",
           "& .MuiCircularProgress-circle": {
